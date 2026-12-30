@@ -1,0 +1,37 @@
+name: Backend CI
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  fixture-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: backend/requirements-ci.lock
+      - name: Install fixture-test dependencies
+        run: python -m pip install -r backend/requirements-ci.lock
+      - name: Check formatting
+        working-directory: backend
+        run: ruff format --check app tests
+      - name: Lint
+        working-directory: backend
+        run: ruff check app tests
+      - name: Type check
+        working-directory: backend
+        run: mypy app
+      - name: Test fixture-backed API and services
+        working-directory: backend
+        run: pytest

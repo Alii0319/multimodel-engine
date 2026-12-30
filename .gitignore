@@ -1,0 +1,23 @@
+# Python environments, caches, tests, and local credentials
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.cache/
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Supplied large source artifacts remain on disk but stay out of source commits/builds.
+/model/epoch_02/
+/model/catalog/
+
+# Docker and OS files
+.docker/
+.DS_Store

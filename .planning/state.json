@@ -1,0 +1,28 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": "v1.0 — Frontend",
+  "phases": [
+    {
+      "number": "6",
+      "name": "Frontend Foundation and Visual System",
+      "status": "complete"
+    },
+    {
+      "number": "7",
+      "name": "Search, Results, and Product Details",
+      "status": "complete"
+    },
+    {
+      "number": "8",
+      "name": "Reliability, Verification, and Handoff",
+      "status": "complete"
+    }
+  ],
+  "next": {
+    "command": "/gsd-new-milestone",
+    "label": "Start a new milestone",
+    "reason": "All phases complete — start a new milestone"
+  },
+  "updated_at": "2026-11-12T10:47:48.866Z"
+}

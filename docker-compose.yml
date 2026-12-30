@@ -1,0 +1,81 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: multimodel-pgvector
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-multimodel}
+      POSTGRES_USER: ${POSTGRES_USER:-multimodel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-multimodel}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgvector_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-multimodel} -d ${POSTGRES_DB:-multimodel}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  db-init:
+    image: multimodel-backend:latest
+    container_name: multimodel-db-init
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MULTIMODEL_DATABASE_URL: postgresql://${POSTGRES_USER:-multimodel}:${POSTGRES_PASSWORD:-multimodel}@postgres:5432/${POSTGRES_DB:-multimodel}
+      MULTIMODEL_MODEL_DIR: /app/model/epoch_02
+      MULTIMODEL_CATALOG_DIR: /app/model/catalog
+    volumes:
+      - ./model:/app/model:ro
+    command: ["python", "/app/backend/scripts/ingest_pgvector.py", "--if-empty"]
+    security_opt:
+      - no-new-privileges:true
+
+  backend:
+    image: multimodel-backend:latest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: multimodel-backend
+    restart: unless-stopped
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      MULTIMODEL_DATABASE_URL: postgresql://${POSTGRES_USER:-multimodel}:${POSTGRES_PASSWORD:-multimodel}@postgres:5432/${POSTGRES_DB:-multimodel}
+      MULTIMODEL_MODEL_DIR: /app/model/epoch_02
+      MULTIMODEL_CATALOG_DIR: /app/model/catalog
+      MULTIMODEL_IMAGE_CACHE_DIR: /app/.cache/catalog-images
+      MULTIMODEL_DEVICE: ${MULTIMODEL_DEVICE:-auto}
+      MULTIMODEL_CORS_ORIGINS: '["http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"]'
+      MULTIMODEL_LOG_LEVEL: ${MULTIMODEL_LOG_LEVEL:-INFO}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - ./model:/app/model:ro
+      - catalog_image_cache:/app/.cache/catalog-images
+    security_opt:
+      - no-new-privileges:true
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+    container_name: multimodel-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-3000}:8080"
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  pgvector_data:
+  catalog_image_cache:

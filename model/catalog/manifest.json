@@ -1,0 +1,9 @@
+{
+  "checkpoint": "epoch_02",
+  "products": 28999,
+  "embedding_dim": 512,
+  "normalized": true,
+  "dtype": "float32",
+  "images_archive": "product_images.zip",
+  "image_path_column": "image_file"
+}

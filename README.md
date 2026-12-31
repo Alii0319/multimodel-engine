@@ -137,9 +137,13 @@ Interactive Swagger UI is available at `http://127.0.0.1:8000/docs` when the bac
 ## 6. Setup & Run Commands
 
 ### Option A: Full Stack with Docker Compose (Recommended — One Command)
-Starts PostgreSQL + `pgvector`, auto-ingests the 28,999 products if empty (`db-init`), starts the non-root FastAPI backend, and serves the React + Nginx frontend:
+Starts PostgreSQL + `pgvector`, auto-ingests the 28,999 products if empty (`db-init`), starts the non-root FastAPI backend, and serves the React + Nginx frontend.
 
+If cloning fresh on a new machine, make sure Git LFS is installed so the model & catalogue binaries download automatically:
 ```bash
+git lfs install
+git clone https://github.com/Alii0319/multimodel-engine.git
+cd multimodel-engine
 docker compose up -d
 ```
 

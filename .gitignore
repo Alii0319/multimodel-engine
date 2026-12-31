@@ -14,9 +14,8 @@ htmlcov/
 !.env.example
 !**/.env.example
 
-# Supplied large source artifacts remain on disk but stay out of source commits/builds.
-/model/epoch_02/
-/model/catalog/
+# Training resume checkpoint is not needed for serving/Docker (keeps repo under 1 GB GitHub LFS free tier)
+/model/epoch_02/training_state.pt
 
 # Docker and OS files
 .docker/
